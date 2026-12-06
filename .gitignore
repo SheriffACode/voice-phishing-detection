@@ -19,3 +19,8 @@ results/
 demo_results/
 .ipynb_checkpoints/
 __pycache__/
+
+!data/*.csv
+!results/*.csv
+!requirements.txt
+!course-materials/**/data.txt

@@ -1,48 +1,52 @@
-# Detecting phishing in phone calls
+# Machine Learning - Phishing Detection Across Voice, SMS and URLs
 
-A caller can sound professional and still make a fraudulent request. Can the words alone help identify a suspicious call? I worked on this question as part of a Georgia State University team project comparing phishing detection across phone calls, SMS messages and URLs.
+**Can the words in a phone call identify phishing?** My part of this team project focused on audio transcription and classification. We also studied text messages and numeric URL features, where the available evidence is very different.
 
-## My contribution
+Sheriff Akeeb · CSC 6850 · Georgia State University · Summer 2025
 
-I developed the audio transcription and classification pipeline and trained neural networks on the resulting text. The study used both synthetic and real-world recordings labeled as phishing or legitimate.
+[Implementation guide](implementation/) · [Numeric data](data/) · [Key results](results/) · [Three assignments](course-materials/)
 
-| Stage | Method | Output |
-| --- | --- | --- |
-| Transcription | OpenAI Whisper API | A text transcript for each recording |
-| Text preparation | Lowercasing, tokenization, punctuation and stop-word removal, lemmatization | Normalized terms |
-| Feature extraction | Term frequency–inverse document frequency (TF-IDF) | A numerical vector for each transcript |
-| Classification | Feedforward network with ReLU hidden units and sigmoid output | An estimated probability of phishing |
+![Reported accuracy in the three channels](results/reported.png)
 
-I trained the network using binary cross-entropy. The classifier sees the transcript, so an error during transcription can change the features and the prediction. Pitch, pauses and tone are outside this representation.
+## What the team found
 
-## Reading the performance results
+| Input | Best reported model | Accuracy | What the classifier saw |
+| --- | --- | ---: | --- |
+| Audio transcripts | Five-neighbor KNN | 99.82% | Word weights after transcription and cleaning |
+| SMS | XGBoost | 97.00% | Text features |
+| URLs | Random forest | 96.90% | Encoded address and domain properties |
 
-The team compared several classifiers on the audio task. The highest reported accuracy, 99.82%, belongs to the **k-nearest neighbors** model. The report lists no separate accuracy for my neural network.
+The 99.82% figure belongs to KNN. The report did not give a separate neural network score for calls. The channels used different examples and evaluation procedures, so these numbers cannot establish which medium is inherently easier to classify.
 
-A useful follow-up would group calls by speaker and script before splitting the dataset. This would test how well the classifier handles unfamiliar voices and wording. I would also compare predictions from automatic and corrected transcripts to measure the effect of recognition errors.
+## A fresh check on duplicate inputs
 
-## Run the transcript classifiers
+I found repeated rows in the archived working tables. The audio file alone contains 61,032 rows, of which 53,619 repeat an earlier label–text pair. That makes a random row split vulnerable to seeing the same wording in both sets. The [input audit](data/input_audit.csv) documents the counts. These counts do not establish which rows crossed any earlier split.
 
-Open [MLProject_AudioPhishing.ipynb](MLProject_AudioPhishing.ipynb) for the original transcript preparation and three classifiers. The notebook uses Porter stemming and a training-only TF-IDF vocabulary. It evaluates a random forest, five-neighbor KNN and a depth-three decision tree. The neural network described above is a separate experiment.
+For a repeatable check, the new [evaluation script](implementation/summary.py) groups identical URL feature vectors before splitting, excludes the row index and measures precision, recall and F1 with phishing as the positive class. The split reserves 20% of distinct patterns for testing. On the supplied file the highest accuracy was **96.22%** from Random forest across 2,144 test rows. The data contain no original domain names, so related domains may still occur in both sets.
 
-Use a private working directory. The notebook lists the input tables and can also start from a prepared CSV with cleaned_text and label columns. The outputs include a token plot, three confusion matrices, an accuracy comparison and metrics.csv. Do not commit the intermediate conversation tables.
+![Grouped URL evaluation](results/url_grouped.png)
 
-## Feedforward network companion
+## Run it on GitHub
 
-[classify_calls.py](classify_calls.py) reconstructs the neural network experiment from the report. The two hidden layers of 64 and 32 units are choices for this reconstruction. Its evaluation is separate from the historical scores above.
+[Open Run project](https://github.com/SheriffACode/voice-phishing-detection/actions/workflows/run-project.yml) and select **Run workflow** on `main`. Open the completed run and download the results under **Artifacts**. The workflow runs three classifiers on numeric URL features and regenerates the nine reported comparisons. It has read-only access to the repository. If you are visiting the project, fork it and run the workflow from the Actions tab of your fork.
+
+For a local run, use Python 3.11 in a fresh environment at the repository root.
 
 ```bash
-python -m pip install numpy pandas scikit-learn matplotlib
-python classify_calls.py --demo
-python classify_calls.py --csv /path/to/calls.csv
+python -m pip install -r requirements.txt
+python run.py
 ```
 
-The demo uses synthetic text. For a local run, provide a CSV with a binary `label` column (0 for safe and 1 for phishing) and one of `text`, `transcript`, `cleaned_text` or `audio_path`. Audio paths are relative to the CSV. The optional local transcription step uses openai-whisper and FFmpeg and may download model weights.
+[run.py](run.py) writes to `outputs/`. The [saved results](results/) remain available for comparison.
 
-The script saves aggregate metrics, a confusion matrix and a training loss curve. Keep all source recordings and transcripts in a private folder.
+## Follow the audio experiment
 
-## Project scope
+[Open the original transcript notebook](implementation/MLProject_AudioPhishing.ipynb). The steps cover normalization, tokenization, stemming, TF-IDF and three classifiers. In the integrated notebook the training set determines the vocabulary. A transcription mistake can change the tokens, and the text representation discards timing and tone.
 
-This page documents my part of *Multi-Modal Phishing Detection: A Comparative Machine Learning Study*. The recordings, transcripts and original team report remain private.
+For a small test without recordings, run `python implementation/classify_calls.py --demo`. For private labeled transcripts use `python implementation/classify_calls.py --csv /path/to/calls.csv`. The feedforward classifier is a separate reconstruction with hidden layers of 64 and 32 units. Its synthetic test has no bearing on the reported accuracy.
 
-Sheriff A. Akeeb · Georgia State University
+## Team and course context
+
+The submitted report credits Sheriff Akeeb with the audio and neural network work, Rama Rahul with the SMS and URL modules, and Liam Finn with evaluation, aggregation and reporting. The [implementation folder](implementation/) includes the six project notebooks, with private paths and stored outputs removed. Recordings, message bodies and student identifiers stay out of the repository.
+
+The [coursework](course-materials/) contains separate folders for dimensionality reduction, regression and support vector machines. Each includes the relevant original solution notebook and numerical inputs.
