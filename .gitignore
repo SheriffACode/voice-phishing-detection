@@ -1,0 +1,21 @@
+# Keep recordings, transcripts and regenerated tables local.
+*.wav
+*.mp3
+*.flac
+*.m4a
+*.ogg
+*.csv
+*.tsv
+*.parquet
+*.jsonl
+*.txt
+*.zip
+.env
+.env.*
+data/
+recordings/
+transcripts/
+results/
+demo_results/
+.ipynb_checkpoints/
+__pycache__/
