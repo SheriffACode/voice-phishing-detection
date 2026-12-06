@@ -21,8 +21,14 @@ The team compared several classifiers on the audio task. The highest reported ac
 
 A useful follow-up would group calls by speaker and script before splitting the dataset. This would test how well the classifier handles unfamiliar voices and wording. I would also compare predictions from automatic and corrected transcripts to measure the effect of recognition errors.
 
+## Run the transcript classifiers
+
+Open [MLProject_AudioPhishing.ipynb](MLProject_AudioPhishing.ipynb) for the original transcript preparation and three classifiers. The notebook uses Porter stemming and a training-only TF-IDF vocabulary. It evaluates a random forest, five-neighbor KNN and a depth-three decision tree. The neural network described above is a separate experiment.
+
+Use a private working directory. The notebook lists the input tables and can also start from a prepared CSV with cleaned_text and label columns. The outputs include a token plot, three confusion matrices, an accuracy comparison and metrics.csv. Do not commit the intermediate conversation tables.
+
 ## Project scope
 
-This page documents my part of *Multi-Modal Phishing Detection: A Comparative Machine Learning Study*. The recordings, transcripts, original team report and training implementation are outside this public overview.
+This page documents my part of *Multi-Modal Phishing Detection: A Comparative Machine Learning Study*. The recordings, transcripts and original team report remain private.
 
 Sheriff A. Akeeb · Georgia State University
